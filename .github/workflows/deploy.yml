@@ -26,16 +26,14 @@ jobs:
         run: npm ci --legacy-peer-deps
 
       - name: Build web app
-        run: npx ng build --configuration production --base-href=/${{ github.event.repository.name }}/
-
-      - name: Locate build output
-        id: find-dist
-        run: echo "dir=$(dirname $(find dist -name index.html | head -n 1))" >> $GITHUB_OUTPUT
+        run: |
+          npm run prebuild
+          npx ng build --configuration production --base-href=/${{ github.event.repository.name }}/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ${{ steps.find-dist.outputs.dir }}
+          path: .tmp/angular-dist/browser
 
       - name: Deploy to GitHub Pages
         id: deployment
